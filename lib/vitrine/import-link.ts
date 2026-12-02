@@ -10,8 +10,6 @@ export type ImportedProduct = {
   name: string;
   brand: string;
   imageUrl: string;
-  /** false = esgotado na loja; null = a página não diz */
-  available: boolean | null;
   /** page: lido da loja · search: loja bloqueou, veio do índice da Brave · link: só o que o endereço diz */
   source: "page" | "search" | "link";
 };
@@ -383,15 +381,6 @@ const linkRel = (html: string, rel: string) => {
   return tag ? attr(tag, "href") : "";
 };
 
-/** schema.org/OutOfStock, "out of stock", "oos"… → false; InStock/"in stock" → true. */
-function readAvailability(v: string): boolean | null {
-  const s = v.toLowerCase().replace(/^https?:\/\/schema\.org\//, "").replace(/[\s_-]/g, "");
-  if (!s) return null;
-  if (/outofstock|soldout|discontinued|oos|unavailable/.test(s)) return false;
-  if (/instock|limitedavailability|preorder|onlineonly|available/.test(s)) return true;
-  return null;
-}
-
 /** Texto do primeiro `<h1>`, sem as tags de dentro: nas páginas de produto, é o nome. */
 const firstH1 = (html: string) => decode(html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1]?.replace(/<[^>]+>/g, " ") ?? "");
 
@@ -495,8 +484,6 @@ function readPage({ html, url }: { html: string; url: string }) {
     [p.url, p["@id"], (p.offers as Json | undefined)?.url].some((u) => typeof u === "string" && addresses.some((a) => sameProduct(absolute(u, url), a))) ||
     (!!pageTitle && sameName(str(p.name), pageTitle));
   const ld = products.find(isThisPage) ?? (ogTitle ? null : products[0] ?? null);
-  const offers = ld?.offers as Json | Json[] | undefined;
-  const offer = Array.isArray(offers) ? offers[0] : offers;
 
   const site = meta(html, "og:site_name");
   const stores = storeLabels(new URL(url).hostname, site);
@@ -514,7 +501,6 @@ function readPage({ html, url }: { html: string; url: string }) {
     name: clip(title, 80),
     brand: clip(str(ld?.brand) || site, 60),
     imageUrl: absolute(image, url),
-    available: readAvailability(str(offer?.availability) || meta(html, "product:availability") || meta(html, "og:availability")),
   };
 }
 
@@ -679,7 +665,6 @@ export async function importProductFromUrl(raw: string): Promise<ImportedProduct
     name: page?.name || found?.name || fromLink.name,
     brand: page?.brand || fromLink.brand,
     imageUrl: page?.imageUrl || found?.imageUrl || "",
-    available: page?.available ?? null,
   };
   if (!product.name) throw new Error("Não deu para ler o produto");
   return { ...product, source: page?.name ? "page" : found ? "search" : "link" };

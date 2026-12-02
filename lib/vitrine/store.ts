@@ -59,7 +59,6 @@ export const toProduct = (p: Fields<ProductRow>): Product => ({
   icon: p.icon as IconId,
   affiliateUrl: safeUrl(p.affiliate_url),
   videoUrl: safeUrl(p.video_url),
-  soldOut: p.sold_out,
   // antes da migração 20261113000000_product_favorite a coluna não existe
   favorite: p.favorite ?? false,
   priceCheckedAt: p.price_checked_at,

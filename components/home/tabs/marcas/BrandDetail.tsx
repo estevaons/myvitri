@@ -10,7 +10,7 @@ import { kicker } from "../../chrome";
 /**
  * Detalhe de uma marca: todos os cupons ativos dela, de todas as creators, lado a lado e do melhor
  * para o pior. Sem o código: "Pegar cupom" leva à vitrine, onde a visita e a cópia contam para a creator.
- * Com produtos à venda, um link leva à aba Produtos já filtrada pela marca.
+ * Com produtos, um link leva à aba Produtos já filtrada pela marca.
  */
 export function BrandDetail({
   b,

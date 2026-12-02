@@ -8,7 +8,7 @@ import { PostCard } from "../PostCard";
 const FILTERS = ["category", "creator"] as const;
 
 /**
- * Aba "Outfits" do /inicio (`?tab=outfits`; no código, "posts"): todos os outfits publicados com alguma peça à venda, dos mais recentes para os mais antigos.
+ * Aba "Outfits" do /inicio (`?tab=outfits`; no código, "posts"): todos os outfits publicados com alguma peça, dos mais recentes para os mais antigos.
  * Os dados vêm de um cache só; filtro e "Ver mais" são feitos aqui, a partir da URL.
  */
 export async function PostsTab({ params }: { params: TabParams }) {

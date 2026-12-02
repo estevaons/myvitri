@@ -6,7 +6,7 @@ import { HOME_TAG, interleave, type HomeProduct } from "../data";
 import { toProduct, type Db } from "../store";
 
 /**
- * Catálogo da aba "Produtos" do /inicio: todos os produtos à venda das vitrines publicadas.
+ * Catálogo da aba "Produtos" do /inicio: todos os produtos das vitrines publicadas.
  * O mesmo produto indicado por várias creators vira um item só.
  */
 
@@ -51,13 +51,13 @@ async function all<T>(page: (from: number, to: number) => PromiseLike<{ data: T[
 }
 
 /**
- * Os produtos à venda de cada vitrine publicada, das mais recentes para as mais antigas. Consulta própria em vez
+ * Os produtos de cada vitrine publicada, das mais recentes para as mais antigas. Consulta própria em vez
  * de `listFeed`: sem o `.in(ids)` (que estoura a URL com centenas de vitrines) e paginada além das 1000 linhas.
  */
 async function listAll(db: Db): Promise<HomeProduct[][]> {
   const [vitrines, products] = await Promise.all([
     all((a, b) => db.from("vitrines").select("id, handle, name").order("updated_at", { ascending: false }).order("id").range(a, b)),
-    all((a, b) => db.from("products").select("*").eq("sold_out", false).order("id").range(a, b)),
+    all((a, b) => db.from("products").select("*").order("id").range(a, b)),
   ]);
   products.sort((x, y) => x.position - y.position);
   return vitrines.map((v) =>

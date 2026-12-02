@@ -13,7 +13,7 @@ const COLS = [2, 3, 4] as const;
 const grid = "grid grid-cols-2 gap-1 md:grid-cols-3 lg:grid-cols-4";
 
 /**
- * Aba "Marcas" do /inicio: o diretório das marcas (com cupom ativo ou produto à venda), com o melhor cupom de cada uma somando
+ * Aba "Marcas" do /inicio: o diretório das marcas (com cupom ativo ou produto), com o melhor cupom de cada uma somando
  * todas as vitrines — o que nenhuma vitrine sozinha mostra. `?brand=` abre o comparativo dos cupons dela.
  */
 export async function MarcasTab({ params }: { params: TabParams }) {

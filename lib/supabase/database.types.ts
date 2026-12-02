@@ -420,7 +420,6 @@ export type Database = {
           affiliate_url: string
           favorite: boolean
           price_checked_at: string | null
-          sold_out: boolean
           video_url: string
         }
         Insert: {
@@ -438,7 +437,6 @@ export type Database = {
           affiliate_url?: string
           favorite?: boolean
           price_checked_at?: string | null
-          sold_out?: boolean
           video_url?: string
         }
         Update: {
@@ -456,7 +454,6 @@ export type Database = {
           affiliate_url?: string
           favorite?: boolean
           price_checked_at?: string | null
-          sold_out?: boolean
           video_url?: string
         }
         Relationships: [

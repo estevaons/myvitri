@@ -103,7 +103,7 @@ export type HomeCreator = By & {
 };
 export type HomeCoupon = Coupon & By;
 export type HomeProduct = Product & By;
-/** `best`: o melhor cupom ativo da marca, ou null quando ela só aparece nos produtos à venda. */
+/** `best`: o melhor cupom ativo da marca, ou null quando ela só aparece nos produtos. */
 export type HomeBrand = By & { brand: string; best: Coupon | null; creators: number; products: number };
 export type HomeFeed = { creators: HomeCreator[]; coupons: HomeCoupon[]; products: HomeProduct[]; brands: HomeBrand[] };
 
@@ -119,16 +119,15 @@ export function interleave<T>(lists: T[][]): T[] {
 
 export const todayISO = () => new Date().toISOString().slice(0, 10);
 
-/** Cupons dentro da validade (o melhor primeiro) e produtos à venda. */
+/** Cupons dentro da validade (o melhor primeiro) e os produtos. */
 export function live(v: FeedVitrine) {
   const by = { handle: v.handle, creator: v.name };
   const today = todayBR();
   const coupons = v.coupons.filter((c) => !isExpired(c, today)).sort((a, b) => rank(b) - rank(a));
-  const products = v.products.filter((p) => !p.soldOut);
-  return { v, by, coupons, products };
+  return { v, by, coupons, products: v.products };
 }
 
-/** Só as vitrines com algum cupom válido ou produto à venda. */
+/** Só as vitrines com algum cupom válido ou produto. */
 const liveFeed = (vitrines: FeedVitrine[]) =>
   vitrines.map((v) => live(v)).filter((f) => f.coupons.length > 0 || f.products.length > 0);
 
@@ -213,7 +212,7 @@ export async function getDailyCreators(): Promise<{ ranked: boolean; creators: H
   return { ranked: false, creators: feed?.creators ?? [] };
 }
 
-/** Outfit no formato do card da home (aba Outfits): a foto, as peças à venda e quem postou. */
+/** Outfit no formato do card da home (aba Outfits): a foto, as peças e quem postou. */
 /** `photoUrl`: a capa (primeira mídia); `video`: a galeria tem vídeo e o card mostra o play; `media`: quantas fotos e vídeos. */
 export type HomePost = By & { id: string; photoUrl: string; video: boolean; media: number; caption: string; items: Product[] };
 
@@ -224,7 +223,7 @@ export type SearchResults = { creators: SearchCreator[]; brands: HomeBrand[]; pr
 const SEARCH_MIN = 2;
 const SEARCH_LIMIT = 5;
 
-/** Busca da home logada: creators, marcas com o melhor cupom ativo e produtos à venda. */
+/** Busca da home logada: creators, marcas com o melhor cupom ativo e produtos. */
 export async function searchHome(q: string): Promise<SearchResults> {
   "use cache";
   cacheTag(HOME_TAG);
@@ -235,6 +234,6 @@ export async function searchHome(q: string): Promise<SearchResults> {
   return {
     creators: hits.creators,
     brands: groupBrands(hits.coupons.filter((c) => !isExpired(c, todayBR()))).slice(0, SEARCH_LIMIT),
-    products: hits.products.filter((p) => !p.soldOut).slice(0, SEARCH_LIMIT),
+    products: hits.products.slice(0, SEARCH_LIMIT),
   };
 }

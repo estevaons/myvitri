@@ -166,7 +166,7 @@ export function usePhotoScene(src: string): Scene | undefined {
  * - foto enviada com faixas brancas gravadas (o recorte antigo): as faixas ficam de fora e a foto preenche o quadro.
  * A foto inteira continua no produto ampliado (`ProductModal`).
  */
-export function ProductPhoto({ src, extraClassName = "" }: { src: string; extraClassName?: string }) {
+export function ProductPhoto({ src }: { src: string }) {
   const ref = useRef<HTMLImageElement>(null);
   const [fit, setFit] = useState<Fit>({ kind: "contain" });
 
@@ -208,7 +208,7 @@ export function ProductPhoto({ src, extraClassName = "" }: { src: string; extraC
       alt=""
       loading="lazy"
       onLoad={measure}
-      className={`${look} ${extraClassName}`}
+      className={look}
       style={fit.kind === "box" ? fit.style : undefined}
     />
   );

@@ -656,9 +656,9 @@ function PieceByLink({ full, onAdd }: { full: boolean; onAdd: (patch: Partial<Pr
         setError(t("importFailed"));
         return setFailed(true);
       }
-      const { name, brand, imageUrl, available } = res.product;
+      const { name, brand, imageUrl } = res.product;
       // o link fica como foi colado: trocá-lo pelo endereço final da loja poderia perder a comissão do afiliado
-      add({ name, brand, imageUrl, url, soldOut: available === false });
+      add({ name, brand, imageUrl, url });
     });
   };
 

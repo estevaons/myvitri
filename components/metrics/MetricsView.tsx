@@ -1,6 +1,6 @@
 import { useFormatter, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { Link, vitrineHref, type Href } from "@/lib/i18n/navigation";
+import { Link, vitrineHref } from "@/lib/i18n/navigation";
 import { kicker, pad, pillDark, pillLight, SiteFooter, SiteHeader } from "@/components/home/chrome";
 import { CopyLinkButton } from "@/components/home/CopyLinkButton";
 import { ProductArt } from "@/components/storefront/ProductIcon";
@@ -11,8 +11,6 @@ import { postCover, postItems, type Coupon, type Post, type Product, type Vitrin
 import { DailyChart } from "./DailyChart";
 import { PERIODS, type EventKind, type Period, type Stats } from "./stats";
 
-type MetricsT = ReturnType<typeof useTranslations<"metrics">>;
-
 /** Espaço entre as seções, um pouco mais curto que o da landing: aqui é leitura de números, não vitrine. */
 const block = `mx-auto flex max-w-[1440px] flex-col pt-16 md:pt-24 ${pad}`;
 const section = `${block} gap-8`;
@@ -20,7 +18,7 @@ const section = `${block} gap-8`;
 const twoCols = `${block} gap-16 md:grid md:grid-cols-2 lg:gap-24`;
 
 export type MetricsData = {
-  /** a vitrine publicada: nomes, fotos e avisos vêm dela */
+  /** a vitrine publicada: nomes e fotos vêm dela */
   vitrine: VitrineContent;
   /** null quando a RPC falhou */
   stats: Stats | null;
@@ -156,18 +154,6 @@ function Ranking({ label, title, unit, rows, empty }: { label: string; title: st
   );
 }
 
-type Alert = { key: string; title: string; text: string; href: Href; cta: string; urgent: boolean };
-
-/** Uma aba do editor (`/editor?tab=coupons`). */
-const editorTab = (tab: "coupons" | "products"): Href => ({ pathname: "/editor", query: { tab } });
-
-/** O que precisa de atenção na vitrine publicada: os produtos esgotados. */
-function alertsOf(v: VitrineContent, t: MetricsT): Alert[] {
-  return v.products
-    .filter((p) => p.soldOut)
-    .map((p): Alert => ({ key: p.id, title: p.name, text: t("alerts.soldOut"), href: editorTab("products"), cta: t("alerts.fix"), urgent: true }));
-}
-
 function PeriodTabs({ period, path }: { period: Period; path: "/metricas" }) {
   const t = useTranslations("metrics");
   return (
@@ -208,34 +194,6 @@ function Position({ position, handle }: { position: number | null; handle: strin
   );
 }
 
-function Alerts({ alerts }: { alerts: Alert[] }) {
-  const t = useTranslations("metrics.alerts");
-  return (
-    <div className="flex flex-col gap-6">
-      <Head label={t("label")} title={alerts.length ? t("title") : t("allGood")} />
-      {alerts.length ? (
-        <ul className="m-0 flex list-none flex-col p-0">
-          {alerts.map((a) => (
-            <li key={a.key} className="flex items-center gap-4 border-t border-sand py-4">
-              <span aria-hidden="true" className={`size-2 flex-none rounded-full ${a.urgent ? "bg-[#E8590C]" : "bg-sand ring-1 ring-mute/40"}`} />
-              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="truncate text-[15px] font-medium">{a.title}</span>
-                <span className="text-[14px] text-mute">{a.text}</span>
-              </div>
-              <Link href={a.href} className={`${kicker} flex min-h-11 flex-none items-center text-[11px] text-ink underline underline-offset-4 hover:text-gold`}>
-                {a.cta}
-                <span className="sr-only">: {a.title}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="m-0 border-t border-sand py-5 text-[15px] text-mute">{t("none")}</p>
-      )}
-    </div>
-  );
-}
-
 /**
  * Métricas da vitrine publicada no visual da landing. Recebe tudo pronto (a página cuida da sessão
  * e da leitura), por isso a prévia temporária consegue mostrar com dados de exemplo.
@@ -261,7 +219,6 @@ export function MetricsView({ vitrine, stats, period, today, position, path = "/
   const toStore = total("buy") + total("copy");
   const copied = total("copy");
   const clicks = toStore + total("post") + total("video");
-  const alerts = alertsOf(vitrine, t);
 
   const productRows: RankRow[] = top("buy").map(({ id, n }) => {
     const p = products.get(id);
@@ -423,10 +380,11 @@ export function MetricsView({ vitrine, stats, period, today, position, path = "/
         </>
       )}
 
-      <section className={twoCols}>
-        {position !== undefined && <Position position={position} handle={vitrine.handle} />}
-        <Alerts alerts={alerts} />
-      </section>
+      {position !== undefined && (
+        <section className={section}>
+          <Position position={position} handle={vitrine.handle} />
+        </section>
+      )}
 
       <p className={`mx-auto max-w-[1440px] pt-14 text-[13px] text-mute ${pad}`}>
         {t("footnote")}

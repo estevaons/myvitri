@@ -43,14 +43,14 @@ async function listPosts(db: Db) {
   return { posts, products };
 }
 
-/** Todos os posts com alguma peça à venda, mais as opções dos filtros. */
+/** Todos os posts com alguma peça, mais as opções dos filtros. */
 export async function getPostCatalog(): Promise<PostCatalog> {
   "use cache";
   cacheTag(HOME_TAG);
   cacheLife("hours");
 
   const { posts, products } = await listPosts(createPublicSupabase());
-  const onSale = products.filter((p) => !p.sold_out).map(toProduct);
+  const onSale = products.map(toProduct);
   // produto de outra vitrine nunca entra no post, mesmo que o id apareça lá por engano
   const vitrineOf = new Map(products.map((p) => [p.id, p.vitrine_id]));
 

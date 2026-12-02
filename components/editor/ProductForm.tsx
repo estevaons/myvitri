@@ -7,7 +7,7 @@ import { CATEGORIES, type ProductCategory } from "@/lib/vitrine/categories";
 import { withHttps } from "@/lib/vitrine/links";
 import { PRODUCT_EXTRA, type Product } from "@/lib/vitrine/types";
 import { ImageField } from "./ImageField";
-import { Field, Hint, Pill, TextInput, UrlInput, inputCls, newId } from "./ui";
+import { Field, TextInput, UrlInput, inputCls, newId } from "./ui";
 
 export const newProduct = (patch: Partial<Product> = {}): Product => ({
   id: newId(),
@@ -45,9 +45,9 @@ export function ProductImport({ onAdd }: { onAdd: (patch: Partial<Product>, erro
     start(async () => {
       const res = await importProductAction(url);
       if (!res.ok) return onAdd({ url }, res.error);
-      const { name, brand, imageUrl, available } = res.product;
+      const { name, brand, imageUrl } = res.product;
       // o link fica como foi colado: trocá-lo pelo endereço final da loja poderia perder a comissão do afiliado
-      onAdd({ name, brand, imageUrl, url, soldOut: available === false });
+      onAdd({ name, brand, imageUrl, url });
     });
   };
 
@@ -144,13 +144,6 @@ export function ProductForm({
               </select>
             </Field>
           </div>
-
-          {p.soldOut && (
-            <div className="flex flex-col items-start gap-1">
-              <Pill tone="bad">{t("soldOutStore")}</Pill>
-              <Hint>{t("soldOutHint")}</Hint>
-            </div>
-          )}
 
           <Field label={t("link")} hint={t("linkHint")}>
             {/* produtos antigos podem ter os dois links: vale o de afiliado, e editar deixa só o que foi colado */}

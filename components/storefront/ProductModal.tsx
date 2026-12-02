@@ -222,7 +222,7 @@ export const storyIcon = (
 
 /**
  * Um cupom da vitrine dentro do produto ampliado: o desconto, a condição, o código e o botão que copia o código e já
- * abre o produto (`href`, o link de afiliado ou da loja) no mesmo toque. Produto sem link (esgotado) abre a loja do
+ * abre o produto (`href`, o link de afiliado ou da loja) no mesmo toque. Produto sem link abre a loja do
  * cupom. Se a cópia na hora falhar, tenta de novo e, sem conseguir, deixa o código selecionado para copiar à mão; o
  * produto vira um link à parte, porque abrir depois de esperar seria bloqueado como pop-up.
  */
@@ -319,7 +319,7 @@ export function ProductModal({
   const t = useTranslations("storefront.product");
   const tCat = useTranslations("productCategories");
   const [sharing, setSharing] = useState(false);
-  const href = p.soldOut ? "" : productHref(p);
+  const href = productHref(p);
   const scene = usePhotoScene(p.imageUrl);
 
   return (
@@ -342,15 +342,15 @@ export function ProductModal({
             // celular, para o nome e o botão de compra aparecerem sem rolar); passando dele, as pontas da foto ficam de fora.
             // Fundo branco: se a foto couber inteira, o multiply sobre branco não muda as cores.
             <div className="relative w-full self-start overflow-hidden bg-white max-md:max-h-[60dvh] md:max-h-[84dvh]" style={{ aspectRatio: scene.ratio }}>
-              <ProductArt product={p} photoClassName={p.soldOut ? "opacity-50 grayscale" : undefined} />
+              <ProductArt product={p} />
             </div>
           ) : (
             <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden bg-cream">
               <ProductArt
                 product={p}
                 // foto de loja: a peça respira dentro do quadrado creme em vez de encostar nas bordas
-                className={`box-border size-full object-contain p-4 mix-blend-multiply md:p-12 ${p.soldOut ? "opacity-50 grayscale" : ""}`}
-                iconClassName={`w-[46%] ${p.soldOut ? "opacity-40" : ""}`}
+                className="box-border size-full object-contain p-4 mix-blend-multiply md:p-12"
+                iconClassName="w-[46%]"
               />
             </div>
           )}
@@ -360,7 +360,6 @@ export function ProductModal({
               <h2 className="m-0 font-display text-[clamp(28px,4vw,40px)] leading-[1.08] font-normal break-words">{p.name}</h2>
               {p.category && <span className="text-[14px] text-mute">{t("category", { category: tCat(p.category) })}</span>}
             </div>
-            {p.soldOut && <p className="m-0 text-[15px] text-mute">{t("soldOutText")}</p>}
             <div className="flex flex-col gap-2.5">
               {owner ? (
                 // a dona não compra o próprio produto: para ela a janela serve para a imagem de stories, e o link leva à

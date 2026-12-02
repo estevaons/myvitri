@@ -856,11 +856,10 @@ export function Storefront({
 
   // a página pública já chega sem os vencidos; no modo de edição eles aparecem, marcados, para dar para corrigir
   const coupons = content.coupons;
-  // esgotados vão para o fim da lista
-  const products = useMemo(() => [...content.products].sort((a, b) => Number(a.soldOut) - Number(b.soldOut)), [content.products]);
+  const products = content.products;
   // post sem foto ou sem nenhum produto que ainda exista não aparece (no modo de edição aparece, para completar)
-  // favoritos da creator (esgotados ficam só na lista de produtos), na ordem dos produtos
-  const favoriteProducts = useMemo(() => products.filter((p) => p.favorite && !p.soldOut), [products]);
+  // favoritos da creator, na ordem dos produtos
+  const favoriteProducts = useMemo(() => products.filter((p) => p.favorite), [products]);
   // vídeo sem capa fica fora da galeria (não tem o que mostrar antes do play)
   const allPosts = useMemo(
     () => content.posts.map((p) => ({ post: p, items: postItems(p, products), media: p.media.filter((m) => m.photoUrl) })),
@@ -1021,9 +1020,9 @@ export function Storefront({
     track(content.handle, "view");
   }, [preview, content.handle, viewer, owner]);
 
-  /** Liga o produto ao link dele: o de afiliado ou, sem ele, o da loja. Esgotado ou sem link não é clicável. */
+  /** Liga o produto ao link dele: o de afiliado ou, sem ele, o da loja. Sem link não é clicável. */
   const linkProps = (p: Product, postId?: string) => ({
-    href: p.soldOut ? "" : productHref(p),
+    href: productHref(p),
     // o visitante vai direto para a loja (um clique só). Só a dona, na própria vitrine, abre o produto ampliado,
     // que é de onde sai a imagem de stories dele.
     onView: preview || !owner ? undefined : () => setViewing({ product: p, postId }),
@@ -1369,17 +1368,12 @@ export function Storefront({
                   linkClassName="text-ink no-underline"
                   photo={
                     <div aria-hidden="true" className="relative flex aspect-square w-full items-center justify-center overflow-hidden bg-cream">
-                      <ProductArt
-                        product={p}
-                        photoClassName={p.soldOut ? "opacity-50 grayscale" : undefined}
-                        iconClassName={`w-[52%] ${p.soldOut ? "opacity-40" : ""}`}
-                      />
+                      <ProductArt product={p} iconClassName="w-[52%]" />
                     </div>
                   }
                 >
                   <h3 className="m-0 pt-3 text-[15px] leading-snug font-medium underline-offset-2 [a:hover_&]:underline @max-2xl:text-sm">{p.name}</h3>
                 </ProductLink>
-                {p.soldOut && <span className="pt-0.5 text-[13px] text-mute">{t("soldOut")}</span>}
               </article>
             ))}
             {edit && <ProductGhost onClick={() => edit.product(null)} />}
@@ -1818,13 +1812,10 @@ function OutfitSlide({
                   <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                     {p.brand && <span className="text-[11px] font-medium tracking-[0.18em] text-mute uppercase">{p.brand}</span>}
                     <span className="text-[15px] leading-snug font-medium underline-offset-2 group-hover/piece:underline @3xl:text-[17px]">{p.name}</span>
-                    {p.soldOut && <span className="text-[13px] text-mute">{t("soldOut")}</span>}
                   </div>
-                  {!p.soldOut && (
-                    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="flex-none text-mute transition-transform group-hover/piece:translate-x-0.5 group-hover/piece:text-ink">
-                      <path d="M5 12h14M13 6l6 6-6 6" />
-                    </svg>
-                  )}
+                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="flex-none text-mute transition-transform group-hover/piece:translate-x-0.5 group-hover/piece:text-ink">
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
                 </ProductLink>
               </li>
             ))}
@@ -2169,7 +2160,7 @@ function OutfitGallery({
 /**
  * O produto: a foto (`photo`) e o resto (`children`, com o nome). Para o visitante, tocar na foto abre o produto
  * ampliado (`onZoom`: a foto grande e o botão da loja) e tocar no nome vai direto para a loja, pelo link de afiliado
- * ou da loja; sem link (esgotado), o nome não é clicável. Para a dona (`onView`), o card inteiro abre o produto ampliado.
+ * ou da loja; sem link, o nome não é clicável. Para a dona (`onView`), o card inteiro abre o produto ampliado.
  * `className` é o layout do card; `linkClassName`, o do link do nome.
  */
 function ProductLink({
@@ -2184,7 +2175,7 @@ function ProductLink({
   children,
 }: ProductLinkProps & { name: string; photo: ReactNode; className: string; linkClassName: string; children: ReactNode }) {
   const t = useTranslations("storefront.product");
-  // a dona na própria vitrine: botão que abre o produto ampliado (inclusive esgotado, que não tem link)
+  // a dona na própria vitrine: botão que abre o produto ampliado (inclusive sem link)
   if (onView)
     return (
       <button type="button" onClick={onView} className={`${className} ${linkClassName} cursor-pointer border-0 bg-transparent p-0 font-[inherit] [text-align:inherit]`}>

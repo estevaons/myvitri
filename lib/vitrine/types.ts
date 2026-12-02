@@ -72,7 +72,6 @@ export const productSchema = z.object({
   affiliateUrl: httpUrl,
   /** review em vídeo (Reels, TikTok, YouTube) */
   videoUrl: httpUrl,
-  soldOut: z.boolean(),
   /** favorito da creator: aparece também na seção Favoritos, no topo da vitrine */
   favorite: z.boolean(),
   /** Legado: ISO da última vez que o preço foi conferido na loja. */
@@ -179,7 +178,7 @@ export const pickProfile = ({ handle, name, avatarUrl, look }: VitrineProfile): 
 
 /** Campos que chegaram depois: completam rascunhos e linhas antigas. */
 export const COUPON_EXTRA = { logoUrl: "", howTo: "", startsAt: null } satisfies Partial<z.infer<typeof couponSchema>>;
-export const PRODUCT_EXTRA = { affiliateUrl: "", videoUrl: "", soldOut: false, favorite: false, priceCheckedAt: null } satisfies Partial<z.infer<typeof productSchema>>;
+export const PRODUCT_EXTRA = { affiliateUrl: "", videoUrl: "", favorite: false, priceCheckedAt: null } satisfies Partial<z.infer<typeof productSchema>>;
 
 export type Coupon = z.infer<typeof couponSchema>;
 export type Product = z.infer<typeof productSchema>;
@@ -211,7 +210,7 @@ export function readPostMedia(raw: unknown, legacy: { photoUrl?: unknown; videoU
 export const postHasVideo = (post: Pick<Post, "media">) => post.media.some((m) => m.videoUrl);
 export type VitrineContent = z.infer<typeof vitrineContentSchema>;
 
-/** As peças do post na ordem dele; id sem produto (removido, esgotado fora da lista) fica de fora. */
+/** As peças do post na ordem dele; id sem produto (removido) fica de fora. */
 export function postItems<P extends { id: string }>(post: Pick<Post, "productIds">, products: P[]) {
   return post.productIds.map((id) => products.find((p) => p.id === id)).filter((p): p is P => !!p);
 }

@@ -18,12 +18,12 @@ export type CatalogOption = [value: string, label: string];
 export type CatalogVitrine = {
   /** No formato da landing, para reaproveitar a capa (`CreatorCover`). */
   card: HomeCreator;
-  /** Chaves (`CATEGORIES`) das categorias à venda, para o filtro; o rótulo vem de `productCategories`. */
+  /** Chaves (`CATEGORIES`) das categorias dos produtos, para o filtro; o rótulo vem de `productCategories`. */
   categoryKeys: string[];
   /** Marcas dos cupons ativos (o melhor primeiro) e depois dos produtos, sem repetir. */
   brands: string[];
   brandKeys: string[];
-  /** Posts com pelo menos uma peça à venda. */
+  /** Posts com pelo menos uma peça. */
   posts: number;
   /** O maior desconto entre os cupons ativos. */
   best: Coupon | null;
@@ -67,7 +67,7 @@ function tally(values: string[]) {
 }
 
 /**
- * Vitrines publicadas com cupom ativo ou produto à venda, mais recentes primeiro, com as opções de filtro.
+ * Vitrines publicadas com cupom ativo ou produto, mais recentes primeiro, com as opções de filtro.
  * Quatro leituras das tabelas inteiras (vitrines, cupons, produtos e posts), nunca uma por vitrine; as
  * tabelas só guardam o que já foi publicado (o rascunho mora em `vitrine_drafts`).
  */
@@ -111,7 +111,7 @@ export async function getVitrinesCatalog(): Promise<VitrinesCatalog> {
       coupons: (couponsOf.get(row.id) ?? []).map(toCoupon),
       products: (productsOf.get(row.id) ?? []).map(toProduct),
     };
-    // cupons ativos com o melhor primeiro; produtos à venda
+    // cupons ativos com o melhor primeiro; produtos
     const { coupons: active, products: onSale } = live(feed);
     if (!active.length && !onSale.length) continue;
 

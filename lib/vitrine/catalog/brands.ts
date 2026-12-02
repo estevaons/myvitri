@@ -23,7 +23,7 @@ export type CatalogBrand = {
   brand: string;
   /** todos os cupons ativos da marca, do melhor para o pior (`rank`); vazio quando a marca só tem produtos */
   coupons: BrandCoupon[];
-  /** produtos à venda da marca, somando as vitrines (o mesmo produto em duas vitrines conta uma vez, como na aba Produtos) */
+  /** produtos da marca, somando as vitrines (o mesmo produto em duas vitrines conta uma vez, como na aba Produtos) */
   products: number;
   /** filtro `?brand=` da aba Produtos (`slug` do nome mais usado nos produtos); vazio sem produtos */
   productsKey: string;
@@ -45,7 +45,7 @@ const MAX_PRODUCTS = 5000;
 const mostUsed = (spellings: Map<string, number>) => [...spellings].reduce((a, b) => (b[1] > a[1] ? b : a), ["", 0])[0];
 
 /**
- * Marcas das vitrines publicadas: as com cupom ativo e as que só aparecem nos produtos à venda, juntando
+ * Marcas das vitrines publicadas: as com cupom ativo e as que só aparecem nos produtos, juntando
  * todas as creators. Consulta própria em vez do `listFeed`: só os cupons dentro da validade e só as colunas
  * de produto que dão marca e categoria, sem carregar as vitrines inteiras.
  */
@@ -67,7 +67,6 @@ export async function getCatalogBrands(): Promise<CatalogBrands> {
     db
       .from("products")
       .select("name, brand, category, coupon_id, vitrines!inner(handle, name, avatar_url)")
-      .eq("sold_out", false)
       .limit(MAX_PRODUCTS),
   ]);
   const error = coupons.error ?? products.error;

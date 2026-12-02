@@ -57,9 +57,9 @@ async function photo(raw: string, size: number, kind: "product" | "avatar" | "co
   }
 }
 
-/** Os primeiros produtos à venda que têm foto, na ordem da vitrine; tenta alguns a mais para cobrir fotos que falharem. */
+/** Os primeiros produtos que têm foto, na ordem da vitrine; tenta alguns a mais para cobrir fotos que falharem. */
 async function productPhotos(products: Product[], count: number, size: number) {
-  const candidates = products.filter((p) => !p.soldOut && p.imageUrl).slice(0, count + 2);
+  const candidates = products.filter((p) => p.imageUrl).slice(0, count + 2);
   const photos = await Promise.all(candidates.map((p) => photo(p.imageUrl, size, "product")));
   return candidates.flatMap((p, i) => (photos[i] ? [{ product: p, src: photos[i] }] : [])).slice(0, count);
 }

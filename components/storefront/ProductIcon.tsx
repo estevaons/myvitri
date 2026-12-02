@@ -96,15 +96,12 @@ export function ProductIcon({ icon, className, strokeWidth = 2.6 }: { icon: Icon
 export function ProductArt({
   product,
   className,
-  photoClassName,
   iconClassName,
   strokeWidth,
 }: {
   product: { imageUrl: string; icon: IconId; name: string };
   /** Substitui o encaixe automático: a foto fica sempre como essas classes mandam (o modal mostra a foto inteira). */
   className?: string;
-  /** Classes somadas ao encaixe automático (esgotado: opacidade e cinza). */
-  photoClassName?: string;
   iconClassName?: string;
   strokeWidth?: number;
 }) {
@@ -115,7 +112,7 @@ export function ProductArt({
           // eslint-disable-next-line @next/next/no-img-element -- imagens vêm de lojas arbitrárias
           <img src={product.imageUrl} alt="" loading="lazy" className={className} />
         ) : (
-          <ProductPhoto src={product.imageUrl} extraClassName={photoClassName} />
+          <ProductPhoto src={product.imageUrl} />
         )}
       </div>
     );
